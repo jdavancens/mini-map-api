@@ -1,0 +1,20 @@
+schema: spec-driven
+
+context: |
+  mini-map-api — interview prep project mirroring Mapbox write + read path.
+  Tech stack: TypeScript (Fastify), Python (Typer CLI), BullMQ, Postgres, MinIO, Redis, nginx, tippecanoe.
+  Monorepo: npm workspaces for TS apps; Python CLI in apps/cli.
+  Domain glossary: MVT (Mapbox Vector Tile), slippy map (z/x/y), tileset, publish job, LD-GeoJSON, MBTiles.
+  API contract: GET /v4/:tileset/:z/:x/:y.mvt?access_token=...
+  Cache headers: max-age=43200, s-maxage=300 (Mapbox Vector Tiles API defaults).
+  S3 keys: sources/{id}/v{n}/..., tilesets/{id}/v{n}/tiles.mbtiles
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours

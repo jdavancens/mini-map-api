@@ -1,0 +1,2 @@
+{"type":"Feature","properties":{"name":"Mission Dolores Park","type":"park"},"geometry":{"type":"Polygon","coordinates":[[[-122.427,37.759],[-122.422,37.759],[-122.422,37.763],[-122.427,37.763],[-122.427,37.759]]]}}
+{"type":"Feature","properties":{"name":"Golden Gate Park","type":"park"},"geometry":{"type":"Polygon","coordinates":[[[-122.511,37.766],[-122.453,37.766],[-122.453,37.771],[-122.511,37.771],[-122.511,37.766]]]}}

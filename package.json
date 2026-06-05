@@ -1,0 +1,17 @@
+{
+  "name": "mini-map-api",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/worker"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev:api": "npm run dev -w @mini-map-api/api",
+    "dev:worker": "npm run dev -w @mini-map-api/worker"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

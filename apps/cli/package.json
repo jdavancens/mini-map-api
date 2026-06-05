@@ -1,0 +1,9 @@
+{
+  "name": "@mini-map-api/cli-enqueue",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "bullmq": "^5.34.5",
+    "ioredis": "^5.4.2"
+  }
+}

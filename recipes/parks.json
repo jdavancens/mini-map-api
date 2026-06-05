@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "layers": {
+    "parks": {
+      "source": "mapbox://tileset-source/dev/parks",
+      "minzoom": 0,
+      "maxzoom": 14,
+      "features": {
+        "simplification": { "distance": 4, "outward_only": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+[project]
+name = "mini-map-api-cli"
+version = "0.0.1"
+requires-python = ">=3.11"
+dependencies = [
+  "typer>=0.15",
+  "boto3>=1.35",
+  "psycopg[binary]>=3.2",
+  "python-dotenv>=1.0",
+]
+
+[project.scripts]
+minimap-api = "minimap_api.main:app"
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["minimap_api*"]
