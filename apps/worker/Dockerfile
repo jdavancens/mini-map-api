@@ -15,7 +15,9 @@ RUN npm run build -w @mini-map-api/shared && npm run build -w @mini-map-api/work
 
 FROM node:20-bookworm-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN echo 'deb http://deb.debian.org/debian bookworm-backports main' > /etc/apt/sources.list.d/backports.list \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends -t bookworm-backports \
     tippecanoe \
     ca-certificates \
   && rm -rf /var/lib/apt/lists/*

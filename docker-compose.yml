@@ -73,12 +73,19 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql://minimapapi:minimapapi@postgres:5432/minimapapi}
       API_PORT: ${API_PORT:-3000}
       DEV_ACCESS_TOKEN: ${DEV_ACCESS_TOKEN:-pk.dev.minimapapi.token}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      S3_BUCKET: ${S3_BUCKET:-mini-map-api}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      S3_REGION: ${S3_REGION:-us-east-1}
     ports:
       - "3000:3000"
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
+        condition: service_completed_successfully
+      minio-init:
         condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
@@ -101,6 +108,7 @@ services:
       S3_BUCKET: ${S3_BUCKET:-mini-map-api}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-minioadmin}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-minioadmin}
+      S3_REGION: ${S3_REGION:-us-east-1}
     depends_on:
       postgres:
         condition: service_healthy

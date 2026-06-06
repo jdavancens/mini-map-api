@@ -1,7 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
-import { isValidSlippyTile } from '@mini-map-api/shared';
-import { setTileHeaders, validateAccessToken } from '../middleware/auth.js';
+import { isValidSlippyTile, mbtilesS3Key } from '@mini-map-api/shared';
+import { sendTileJsonError, setMvtHeaders, validateAccessToken } from '../middleware/auth.js';
+import { ensureMbtilesLocal } from '../s3.js';
+import { readMvtTile } from '../mbtiles.js';
 
 interface TileParams {
   tileset: string;
@@ -23,26 +25,39 @@ export async function registerTileRoutes(app: FastifyInstance, pool: pg.Pool): P
       const x = Number(xStr);
       const y = Number(yStr);
 
-      setTileHeaders(reply);
-
       if (!isValidSlippyTile(z, x, y)) {
-        return reply.status(400).send({ message: 'Invalid tile coordinates' });
+        return sendTileJsonError(reply, 400, 'Invalid tile coordinates');
       }
 
-      const tilesetResult = await pool.query('SELECT id FROM tilesets WHERE id = $1', [tileset]);
+      const tilesetResult = await pool.query(
+        'SELECT id, current_version FROM tilesets WHERE id = $1',
+        [tileset],
+      );
 
       if (tilesetResult.rowCount === 0) {
-        return reply.status(404).send({ message: 'Tileset not found' });
+        return sendTileJsonError(reply, 404, 'Tileset not found');
       }
 
-      return reply.status(501).send({
-        message: 'MVT serving not implemented yet',
-        milestone: 'M2',
-        tileset,
-        z,
-        x,
-        y,
-      });
+      const currentVersion = tilesetResult.rows[0].current_version as number;
+      if (currentVersion === 0) {
+        return sendTileJsonError(reply, 404, 'Tileset not published');
+      }
+
+      try {
+        const mbtilesKey = mbtilesS3Key(tileset, currentVersion);
+        const localPath = await ensureMbtilesLocal(mbtilesKey);
+        const tile = readMvtTile(localPath, z, x, y);
+
+        if (!tile) {
+          return sendTileJsonError(reply, 404, 'Tile not found');
+        }
+
+        setMvtHeaders(reply);
+        return reply.status(200).send(tile);
+      } catch (err) {
+        request.log.error(err, 'Failed to serve tile');
+        return sendTileJsonError(reply, 404, 'Tile not found');
+      }
     },
   );
 }

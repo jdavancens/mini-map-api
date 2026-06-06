@@ -19,7 +19,7 @@
 
 ## 4. Milestones (post-scaffold)
 
-- [ ] 4.1 M1: tippecanoe LD-GeoJSON → MBTiles → MinIO in worker
-- [ ] 4.2 M2: API serves MVT from MBTiles
-- [ ] 4.3 M3: Publish flips current_version (blue/green)
-- [ ] 4.4 M4: nginx cache tuning + k6 load test
+- [x] 4.1 M1: tippecanoe LD-GeoJSON → MBTiles → MinIO in worker
+- [x] 4.2 M2: API serves MVT from MBTiles
+- [x] 4.3 M3: Publish flips current_version (blue/green)
+- [x] 4.4 M4: nginx cache tuning + k6 load test

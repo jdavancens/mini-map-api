@@ -1,4 +1,10 @@
-FROM node:20-alpine AS builder
+FROM node:20-bookworm-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    make \
+    g++ \
+  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
@@ -13,7 +19,13 @@ COPY apps/api ./apps/api
 
 RUN npm run build -w @mini-map-api/shared && npm run build -w @mini-map-api/api
 
-FROM node:20-alpine
+FROM node:20-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 \
+    make \
+    g++ \
+  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 

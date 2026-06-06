@@ -1,9 +1,7 @@
-import { exec } from 'node:child_process';
-import { promisify } from 'node:util';
 import { Worker } from 'bullmq';
 import pg from 'pg';
-
-const execAsync = promisify(exec);
+import { createS3Client } from './s3.js';
+import { runPublishPipeline } from './publish.js';
 
 const { Pool } = pg;
 
@@ -24,6 +22,7 @@ if (!databaseUrl) {
 }
 
 const pool = new Pool({ connectionString: databaseUrl });
+const s3 = createS3Client();
 
 async function updateJobStatus(
   jobId: string,
@@ -33,6 +32,13 @@ async function updateJobStatus(
   await pool.query(
     `UPDATE publish_jobs SET status = $1, error = $2, updated_at = NOW() WHERE id = $3`,
     [status, error ?? null, jobId],
+  );
+}
+
+async function flipCurrentVersion(tilesetId: string, version: number): Promise<void> {
+  await pool.query(
+    `UPDATE tilesets SET current_version = $1, updated_at = NOW() WHERE id = $2`,
+    [version, tilesetId],
   );
 }
 
@@ -51,16 +57,19 @@ const worker = new Worker<PublishJobData>(
 
     await updateJobStatus(jobId, 'running');
 
-    // Scaffold: skip tippecanoe execution (M1 will add real tiling)
-    const tippecanoeCheck = await execAsync('tippecanoe --version')
-      .then(({ stdout }) => stdout.trim())
-      .catch(() => 'not available');
+    const outputKey = await runPublishPipeline(
+      s3,
+      sourceS3Key,
+      recipeS3Key,
+      tilesetId,
+      version,
+    );
 
-    console.log('[worker] tippecanoe:', tippecanoeCheck);
-    console.log('[worker] Skipping tiling in scaffold phase');
-
+    await flipCurrentVersion(tilesetId, version);
     await updateJobStatus(jobId, 'succeeded');
-    return { status: 'succeeded', tilesetId, version };
+
+    console.log('[worker] Published', { tilesetId, version, outputKey });
+    return { status: 'succeeded', tilesetId, version, outputKey };
   },
   { connection: { url: redisUrl, maxRetriesPerRequest: null } },
 );

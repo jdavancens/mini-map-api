@@ -9,6 +9,7 @@
     "dev": "tsx watch src/index.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
     "@mini-map-api/shared": "*",
     "bullmq": "^5.34.5",
     "pg": "^8.13.1"

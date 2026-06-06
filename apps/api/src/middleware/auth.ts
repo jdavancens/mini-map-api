@@ -2,9 +2,25 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { TILE_CACHE_CONTROL, TILE_CONTENT_TYPE } from '@mini-map-api/shared';
 
-export function setTileHeaders(reply: FastifyReply): void {
-  reply.header('Content-Type', TILE_CONTENT_TYPE);
+export function setTileCacheHeaders(reply: FastifyReply): void {
   reply.header('Cache-Control', TILE_CACHE_CONTROL);
+}
+
+export function setMvtHeaders(reply: FastifyReply): void {
+  reply.header('Content-Type', TILE_CONTENT_TYPE);
+  setTileCacheHeaders(reply);
+}
+
+export function sendTileJsonError(
+  reply: FastifyReply,
+  statusCode: number,
+  message: string,
+): FastifyReply {
+  return reply
+    .header('Cache-Control', TILE_CACHE_CONTROL)
+    .type('application/json')
+    .status(statusCode)
+    .send({ message });
 }
 
 export async function validateAccessToken(
@@ -15,8 +31,7 @@ export async function validateAccessToken(
   const token = (request.query as { access_token?: string }).access_token;
 
   if (!token) {
-    setTileHeaders(reply);
-    await reply.status(401).send({ message: 'Missing access_token' });
+    sendTileJsonError(reply, 401, 'Missing access_token');
     return false;
   }
 
@@ -26,8 +41,7 @@ export async function validateAccessToken(
   );
 
   if (result.rowCount === 0) {
-    setTileHeaders(reply);
-    await reply.status(401).send({ message: 'Invalid access_token' });
+    sendTileJsonError(reply, 401, 'Invalid access_token');
     return false;
   }
 
